@@ -28,6 +28,13 @@ class CrossTenantIsolationIntegrationTest extends AbstractIntegrationTest {
         String projectBId = createProject(tokenB, "Secret B Project", Map.of());
         String taskBId = createTask(tokenB, projectBId, "Confidential B Task", Map.of());
 
+        // Tenant A cannot modify Tenant B's project schema even with a valid UUID
+        mockMvc.perform(patch("/api/v1/projects/{projectId}/schema", projectBId)
+                        .header("Authorization", "Bearer " + tokenA)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("customFieldSchema", Map.of("hijack", "string")))))
+                .andExpect(status().isNotFound());
+
         // Tenant A cannot list Tenant B's project tasks
         mockMvc.perform(get("/api/v1/projects/{projectId}/tasks", projectBId)
                         .header("Authorization", "Bearer " + tokenA))
