@@ -30,6 +30,8 @@ spring:
 
 server:
   port: ${APP_PORT:8080}
+  tomcat:
+    relaxed-query-chars: "[,]"
   error:
     include-message: never
     include-stacktrace: never
