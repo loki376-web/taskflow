@@ -132,9 +132,16 @@ public class TaskService {
         }
         if (request.customFields() != null) {
             Project project = projectService.getProjectOrThrow(task.getProjectId(), tenantId);
+            Map<String, String> schema = project.getCustomFieldSchema();
             Map<String, Object> merged = new LinkedHashMap<>(task.getCustomFields());
-            merged.putAll(request.customFields());
-            schemaValidator.validateValuesAgainstSchema(project.getCustomFieldSchema(), merged);
+            request.customFields().forEach((key, value) -> {
+                if (value == null && (schema == null || !schema.containsKey(key))) {
+                    merged.remove(key);
+                } else {
+                    merged.put(key, value);
+                }
+            });
+            schemaValidator.validateValuesAgainstSchema(schema, merged);
             task.setCustomFields(merged);
         }
 

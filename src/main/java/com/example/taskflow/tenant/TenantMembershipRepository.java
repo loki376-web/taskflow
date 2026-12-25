@@ -11,7 +11,7 @@ import java.util.UUID;
 public interface TenantMembershipRepository extends JpaRepository<TenantMembership, UUID> {
 
     @EntityGraph(attributePaths = {"tenant"})
-    List<TenantMembership> findAllByUserId(UUID userId);
+    List<TenantMembership> findAllByUserIdOrderByCreatedAtAsc(UUID userId);
 
     @EntityGraph(attributePaths = {"tenant", "user"})
     Optional<TenantMembership> findByTenantIdAndUserId(UUID tenantId, UUID userId);

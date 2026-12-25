@@ -109,7 +109,7 @@ public class AuthService {
             throw new UnauthorizedException("INVALID_CREDENTIALS", "Invalid email or password");
         }
 
-        List<TenantMembership> memberships = membershipRepository.findAllByUserId(user.getId());
+        List<TenantMembership> memberships = membershipRepository.findAllByUserIdOrderByCreatedAtAsc(user.getId());
         if (memberships.isEmpty()) {
             throw new ForbiddenException("User does not belong to any active tenant");
         }
@@ -177,7 +177,8 @@ public class AuthService {
                             "User is no longer a member of the token's tenant");
                 });
 
-        List<TenantSummaryResponse> tenants = membershipRepository.findAllByUserId(rotated.userId()).stream()
+        List<TenantSummaryResponse> tenants = membershipRepository
+                .findAllByUserIdOrderByCreatedAtAsc(rotated.userId()).stream()
                 .map(TenantSummaryResponse::from)
                 .toList();
 
